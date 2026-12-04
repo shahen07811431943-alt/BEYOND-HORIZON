@@ -1,0 +1,9 @@
+using System;using System.IO;using UnityEngine;
+namespace BeyondHorizon.Realism {
+[Serializable] public sealed class WorldSaveData{public int version=1;public string savedUtc;public Vector3 playerPosition;public Quaternion playerRotation;public SurvivalSnapshot survival;public float worldTime;public int worldSeed;}
+public sealed class WorldSaveService:MonoBehaviour{
+[SerializeField] private Transform player;[SerializeField] private SurvivalVitals vitals;[SerializeField] private WeatherAndTimeSystem weather;[SerializeField] private int worldSeed=78231;
+private string SavePath=>Path.Combine(Application.persistentDataPath,"beyond_horizon_save.json");
+public void Save(){if(!player){Debug.LogError("Save cancelled: player reference missing.");return;}var data=new WorldSaveData{savedUtc=DateTime.UtcNow.ToString("O"),playerPosition=player.position,playerRotation=player.rotation,survival=vitals?vitals.GetSnapshot():default,worldTime=weather?weather.TimeOfDay:12,worldSeed=worldSeed};string temp=SavePath+".tmp";File.WriteAllText(temp,JsonUtility.ToJson(data,true));if(File.Exists(SavePath))File.Delete(SavePath);File.Move(temp,SavePath);}
+public bool Load(){if(!File.Exists(SavePath)||!player)return false;try{var data=JsonUtility.FromJson<WorldSaveData>(File.ReadAllText(SavePath));if(data==null||data.version!=1)return false;player.SetPositionAndRotation(data.playerPosition,data.playerRotation);if(vitals)vitals.Restore(data.survival);if(weather)weather.SetTime(data.worldTime);worldSeed=data.worldSeed;return true;}catch(Exception e){Debug.LogError("Save load failed: "+e.Message);return false;}}
+}}
