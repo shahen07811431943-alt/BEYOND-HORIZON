@@ -1,4 +1,4 @@
-name: Install Unity source archive
+name: Install Unity source archive and build Android APK
 
 on:
   push:
@@ -9,30 +9,63 @@ permissions:
   contents: write
 
 jobs:
-  install-source:
+  install-and-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: true
-      - name: Expand Unity project into repository
+
+      - name: Expand Unity project without deleting existing gameplay systems
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p /tmp/bh-source
+          mkdir -p /tmp/bh-source Assets Packages ProjectSettings .github/workflows
           unzip -q BEYOND_HORIZON_Project_Source.zip -d /tmp/bh-source
-          for item in Assets Packages ProjectSettings .gitignore; do
-            if [ -e "/tmp/bh-source/$item" ]; then
-              rm -rf "$item"
-              cp -a "/tmp/bh-source/$item" "$item"
-            fi
-          done
-          mkdir -p .github/workflows
-          cp -a /tmp/bh-source/.github/workflows/android-build.yml .github/workflows/
-          cp -a /tmp/bh-source/.github/workflows/validate.yml .github/workflows/
+          if [ -d /tmp/bh-source/Assets ]; then cp -a /tmp/bh-source/Assets/. Assets/; fi
+          if [ -d /tmp/bh-source/Packages ]; then cp -a /tmp/bh-source/Packages/. Packages/; fi
+          if [ -d /tmp/bh-source/ProjectSettings ]; then cp -a /tmp/bh-source/ProjectSettings/. ProjectSettings/; fi
+          if [ -f /tmp/bh-source/.gitignore ]; then cp -f /tmp/bh-source/.gitignore .gitignore; fi
+          cp -f /tmp/bh-source/.github/workflows/android-build.yml .github/workflows/android-build.yml
+          cp -f /tmp/bh-source/.github/workflows/validate.yml .github/workflows/validate.yml
           rm -f BEYOND_HORIZON_Project_Source.zip
+
+      - name: Check Unity license secret
+        shell: bash
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -z "${UNITY_LICENSE:-}" ]; then
+            echo "::error::Missing repository Actions secret UNITY_LICENSE. Add your Unity license XML as this secret, then upload the source archive again."
+            exit 1
+          fi
+
+      - name: Build installable Android APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          unityVersion: 6000.0.35f1
+          targetPlatform: Android
+          buildName: BEYOND_HORIZON
+          buildsPath: build
+          allowDirtyBuild: true
+          customParameters: -quit
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BEYOND-HORIZON-Android-APK
+          path: build/Android/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Commit integrated Unity project
+        shell: bash
+        run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Assets Packages ProjectSettings .gitignore .github/workflows/android-build.yml .github/workflows/validate.yml
-          git commit -m "Add complete Unity 6 playable prototype source"
+          git commit -m "Integrate Unity 6 playable prototype and Android build pipeline" || echo "No project changes to commit"
           git push
