@@ -1,54 +1,36 @@
 # BEYOND HORIZON
 
-**Open-world 3D action-adventure / survival game for Android**  
-Engine target: Unity 6 (6000.0.35f1) · Universal Render Pipeline · ARM64 / IL2CPP
+**Open-world 3D action-adventure / survival game — Unity 6 target**
 
-> Project status: playable-systems prototype / greybox foundation. This repository is the start of production, not a finished AAA game. The current code has not yet been compiled or device-tested in Unity in this environment.
+> **Current status: gameplay-systems foundation, not a finished game or APK.** The repository currently contains design documents and a growing set of Unity C# systems. A complete Unity project import, editor compilation, scene integration, visual asset production and Android device validation are still required.
 
-## Vision
-A large seamless-feeling world built from streamed regions: mountains, valleys, forests, caves, settlements, roads, bridges, tunnels, rivers and lakes. Core pillars are exploration, combat, driving and survival.
+## Game direction
+A grounded open-world survival adventure with believable driving, combat, weather, day/night, enemy perception, resource management and persistent world progress. The target is a polished Android experience with scalable quality settings.
 
-## Included in the starter
-- Third-person player movement and follow camera.
-- Mobile touch input: virtual joystick and action buttons.
-- Basic hitscan weapon and health.
-- Prototype vehicle controller.
-- Simple enemy pursuit AI.
-- Hunger, thirst and stamina survival values.
-- Basic save/load using Unity PlayerPrefs.
-- Day/night cycle.
-- Runtime greybox scene bootstrap and Editor scene generator.
-- Android build settings helper.
-- GitHub Actions validation and Android build workflows.
+## Systems added in the realism foundation
+- Vehicle dynamics built on Unity WheelColliders: suspension/contact, torque and gear ratios, front/rear torque distribution, braking, handbrake, downforce and anti-roll.
+- Weather and time: continuous day/night, sun intensity, ambient color, fog, rain particles and weather audio.
+- Survival vitals: health, hunger, thirst, stamina and body temperature.
+- Enemy perception: field of view, occlusion raycasts, hearing stimuli, last-known-position search, NavMesh patrol and attack cooldown.
+- Projectile simulation: gravity, drag, collision, effective range and distance/velocity damage falloff.
+- Versioned JSON save/load for player transform, survival state, world time and seed.
 
-## Target platform and quality goals
-- Android phones; ARM64; IL2CPP; minimum Android API 26, target API 35 (verify against the installed Unity/SDK toolchain before release).
-- URP with scalable quality tiers, dynamic resolution where supported, baked lighting for static environments, LOD groups, occlusion culling, GPU instancing and additive scene streaming.
-- Touch-first UI, adjustable sensitivity, safe-area support, pause/settings screens and configurable graphics.
-- World systems planned: terrain biomes, weather, wildlife, NPC schedules, quests, inventory, crafting, equipment, vehicles, enemy factions, audio and save slots.
+See [REALISM_ARCHITECTURE](Docs/REALISM_ARCHITECTURE.md) for scene wiring and [PRODUCTION_ROADMAP](Docs/PRODUCTION_ROADMAP.md) for release milestones.
 
-## Open in Unity
-1. Download or clone this repository.
-2. Open the Unity project folder in Unity Hub using Unity **6000.0.35f1** (or a compatible Unity 6 release).
-3. Allow Package Manager to resolve dependencies.
-4. Open **Tools → Beyond Horizon → Generate Prototype Scene** if the scene asset is not present.
-5. Press Play to inspect the greybox prototype.
-6. Switch Build Settings to Android and install Android Build Support (SDK/NDK + OpenJDK) through Unity Hub.
+## Unity integration requirements
+The scripts must be placed on correctly configured GameObjects. Vehicle prefabs need a Rigidbody and four WheelColliders; enemy prefabs need a baked NavMesh and NavMeshAgent; projectile prefabs need Rigidbody and Collider. Assign all serialized references in the Inspector. These scripts do not create art, scenes, animations, missions or prefabs automatically.
 
-## Build APK with GitHub Actions
-The workflow `.github/workflows/android-build.yml` supports manual dispatch and tags beginning with `v`. Add a repository Actions secret named `UNITY_LICENSE` containing a valid Unity license activation string. Never commit license files, passwords, keystores or signing keys. The generated APK is uploaded as a workflow artifact only after a successful build.
+## Repository status and next steps
+The present repository is **not yet a complete importable Unity project**. The full project structure (Assets, Packages/manifest.json, ProjectSettings, scenes, prefabs, materials, models, audio and UI assets) must be integrated before Unity can build it. The starter archive is maintained separately until it is added to the repository.
 
-## Repository map
-- `Assets/Scripts` — runtime gameplay systems.
-- `Assets/Editor` — editor utilities and prototype scene generation.
-- `Packages/manifest.json` — Unity package dependencies.
-- `ProjectSettings/ProjectVersion.txt` — Unity editor version.
-- `Docs/GAME_DESIGN.md` — complete game vision and feature specification.
-- `Docs/ROADMAP.md` — staged production roadmap.
-- `.github/workflows` — validation and Android build automation.
+1. Integrate the complete Unity 6 project and resolve package dependencies.
+2. Compile in Unity Editor and fix every compiler/runtime error.
+3. Build one polished playable biome and wire all gameplay systems into scenes and prefabs.
+4. Add original or properly licensed PBR environments, characters, vehicles, animations, audio and mission content.
+5. Run automated and manual QA, profile Android performance/thermals, and produce a signed release only after tests pass.
 
-## Important limitations
-The current starter uses greybox geometry and placeholder gameplay. It does not yet contain production art, a finished open world, advanced animation, multiplayer, full quest content, vehicle interiors, cinematic audio, anti-cheat, optimized streaming, or release certification. These are explicit production milestones, not features to claim as complete. Test on representative Android devices and profile memory, thermal behavior, frame time and battery use before release.
+## Android release target
+Android ARM64 / IL2CPP is the target. Actual minimum/target API levels, URP settings and graphics tiers must be verified against the installed Unity 6 toolchain and the intended device range before release.
 
-## License
-No third-party assets are included. Add a project license before public distribution and verify licenses for every imported asset and package.
+## Security and licensing
+Never commit Unity license files, passwords, signing keys or keystores. Verify licenses for every third-party asset and package before distribution.
