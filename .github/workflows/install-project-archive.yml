@@ -21,15 +21,18 @@ jobs:
           set -euo pipefail
           mkdir -p /tmp/bh-source
           unzip -q BEYOND_HORIZON_Project_Source.zip -d /tmp/bh-source
-          for item in Assets Packages ProjectSettings .gitignore .github; do
+          for item in Assets Packages ProjectSettings .gitignore; do
             if [ -e "/tmp/bh-source/$item" ]; then
               rm -rf "$item"
               cp -a "/tmp/bh-source/$item" "$item"
             fi
           done
+          mkdir -p .github/workflows
+          cp -a /tmp/bh-source/.github/workflows/android-build.yml .github/workflows/
+          cp -a /tmp/bh-source/.github/workflows/validate.yml .github/workflows/
           rm -f BEYOND_HORIZON_Project_Source.zip
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Assets Packages ProjectSettings .gitignore .github
+          git add Assets Packages ProjectSettings .gitignore .github/workflows/android-build.yml .github/workflows/validate.yml
           git commit -m "Add complete Unity 6 playable prototype source"
           git push
