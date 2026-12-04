@@ -1,0 +1,35 @@
+name: Install Unity source archive
+
+on:
+  push:
+    paths:
+      - 'BEYOND_HORIZON_Project_Source.zip'
+
+permissions:
+  contents: write
+
+jobs:
+  install-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Expand Unity project into repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/bh-source
+          unzip -q BEYOND_HORIZON_Project_Source.zip -d /tmp/bh-source
+          for item in Assets Packages ProjectSettings .gitignore .github; do
+            if [ -e "/tmp/bh-source/$item" ]; then
+              rm -rf "$item"
+              cp -a "/tmp/bh-source/$item" "$item"
+            fi
+          done
+          rm -f BEYOND_HORIZON_Project_Source.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Assets Packages ProjectSettings .gitignore .github
+          git commit -m "Add complete Unity 6 playable prototype source"
+          git push
