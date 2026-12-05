@@ -24,6 +24,7 @@ required = [
     "Packages/manifest.json",
     "Assets/Editor/FirstPlayableSliceBuilder.cs",
     "Assets/Scripts/Prototype/PrototypeGameplay.cs",
+    "Assets/Scripts/Prototype/PrototypeSurvivalHUD.cs",
     "Assets/Plugins/Android/AndroidManifest.xml",
 ]
 
@@ -40,6 +41,29 @@ for rel in required:
         if "using UnityEngine;" not in data:
             errors.append("missing UnityEngine import: " + rel)
     print("CHECKED " + rel)
+
+
+builder_path = ROOT / "Assets/Editor/FirstPlayableSliceBuilder.cs"
+if builder_path.is_file():
+    builder = builder_path.read_text(encoding="utf-8")
+    for token in (
+        "GetComponents<Collider>()",
+        "AddComponent<BeyondHorizon.Realism.SurvivalVitals>()",
+        "AddComponent<BeyondHorizon.Realism.WeatherAndTimeSystem>()",
+        "AddComponent<BeyondHorizon.Realism.WorldSaveService>()",
+        "AddComponent<PrototypeSurvivalHUD>()",
+        'FindProperty("player")',
+        'FindProperty("vitals")',
+        'FindProperty("weather")',
+    ):
+        if token not in builder:
+            errors.append("playable scene is missing runtime wiring: " + token)
+
+save_path = ROOT / "Assets/Scripts/Realism/WorldSaveService.cs"
+if save_path.is_file():
+    save_code = save_path.read_text(encoding="utf-8")
+    if 'SavePath + ".bak"' not in save_code or 'File.Move(temp,SavePath)' not in save_code:
+        errors.append("local save replacement must preserve/restore the previous save")
 
 manifest_path = ROOT / "Packages/manifest.json"
 if manifest_path.is_file():
