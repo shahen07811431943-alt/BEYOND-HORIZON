@@ -3,6 +3,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 #endif
 
+namespace BeyondHorizon
+{
 public sealed class PrototypePlayerMotor : MonoBehaviour
 {
     public Transform target;
