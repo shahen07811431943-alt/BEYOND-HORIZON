@@ -81,6 +81,7 @@ namespace BeyondHorizon.Editor
             objective.GetComponent<Renderer>().sharedMaterial = MakeMaterial("Objective_Prototype", new Color(0.85f, 0.62f, 0.18f));
 
             var vitals = player.AddComponent<BeyondHorizon.Realism.SurvivalVitals>();
+            var inventory = player.AddComponent<BeyondHorizon.Realism.PlayerResourceInventory>();
 
             var bootstrap = new GameObject("FirstPlayableSliceBootstrap");
             var world = bootstrap.AddComponent<BeyondHorizon.World.WorldStreamingDirector>();
@@ -97,6 +98,9 @@ namespace BeyondHorizon.Editor
             var motor = bootstrap.AddComponent<PrototypePlayerMotor>();
             motor.target = player.transform;
             motor.vitals = vitals;
+            motor.inventory = inventory;
+            var resourceField = bootstrap.AddComponent<BeyondHorizon.Realism.ResourceFieldSpawner>();
+            resourceField.target = player.transform;
 
             var saveService = bootstrap.AddComponent<BeyondHorizon.Realism.WorldSaveService>();
             var saveObject = new SerializedObject(saveService);
@@ -107,6 +111,7 @@ namespace BeyondHorizon.Editor
 
             var hud = bootstrap.AddComponent<PrototypeSurvivalHUD>();
             hud.vitals = vitals;
+            hud.inventory = inventory;
             hud.saveService = saveService;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
