@@ -55,9 +55,20 @@ if builder_path.is_file():
         'FindProperty("player")',
         'FindProperty("vitals")',
         'FindProperty("weather")',
+        "AddComponent<BeyondHorizon.World.WorldStreamingDirector>()",
+        'FindProperty("target")',
+        'FindProperty("terrainMaterial")',
     ):
         if token not in builder:
             errors.append("playable scene is missing runtime wiring: " + token)
+
+
+stream_path = ROOT / "Assets/Scripts/World/WorldStreamingDirector.cs"
+if stream_path.is_file():
+    stream_code = stream_path.read_text(encoding="utf-8")
+    for token in ("pending.Clear()", "ReleaseTile(loaded[key])", "Destroy(filter.sharedMesh)"):
+        if token not in stream_code:
+            errors.append("world streaming lifecycle is missing: " + token)
 
 save_path = ROOT / "Assets/Scripts/Realism/WorldSaveService.cs"
 if save_path.is_file():
