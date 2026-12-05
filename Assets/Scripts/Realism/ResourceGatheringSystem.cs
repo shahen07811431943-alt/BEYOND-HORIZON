@@ -136,7 +136,9 @@ namespace BeyondHorizon.Realism
 
         private void SpawnAt(Vector3 offset, string id, string label, int count, Color tint)
         {
-            // Saved pickups stay absent even when terrain streaming spawns them after LOAD.\n            if (collectedIds.Contains(id)) return;\n            Vector3 horizontal = target.position + offset;
+            // Saved pickups stay absent even when terrain streaming spawns them after LOAD.
+            if (collectedIds.Contains(id)) return;
+            Vector3 horizontal = target.position + offset;
             Vector3 origin = new Vector3(horizontal.x, target.position.y + 120f, horizontal.z);
             if (!TryFindGround(origin, out RaycastHit ground))
                 return;
