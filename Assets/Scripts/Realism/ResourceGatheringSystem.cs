@@ -47,10 +47,10 @@ namespace BeyondHorizon.Realism
     /// <summary>World resource that can be collected once by approaching and interacting.</summary>
     public sealed class GatherableResource : MonoBehaviour
     {
-        [SerializeField] private string resourceId = "wood";
-        [SerializeField] private string displayName = "Wood";
-        [SerializeField, Min(1)] private int amount = 1;
-        [SerializeField, Min(0.5f)] private float interactionRange = 2.8f;
+        public string resourceId = "wood";
+        public string displayName = "Wood";
+        [Min(1)] public int amount = 1;
+        [Min(0.5f)] public float interactionRange = 2.8f;
         private bool collected;
 
         public string DisplayName => displayName;
@@ -63,6 +63,44 @@ namespace BeyondHorizon.Realism
             collected = true;
             gameObject.SetActive(false);
             return true;
+        }
+    }
+
+    /// <summary>Creates a few test gathering points on the generated terrain for the first slice.</summary>
+    public sealed class ResourceFieldSpawner : MonoBehaviour
+    {
+        public Transform target;
+        private bool spawned;
+
+        private void Update()
+        {
+            if (spawned || !target) return;
+            SpawnAt(new Vector3(4f, 0f, 5f), "wood", "Wood", 3, new Color(0.42f, 0.24f, 0.10f));
+            SpawnAt(new Vector3(-5f, 0f, 8f), "berries", "Wild Berries", 2, new Color(0.72f, 0.12f, 0.22f));
+            SpawnAt(new Vector3(2f, 0f, 13f), "scrap", "Metal Scrap", 2, new Color(0.42f, 0.48f, 0.52f));
+            spawned = true;
+        }
+
+        private void SpawnAt(Vector3 offset, string id, string label, int count, Color tint)
+        {
+            Vector3 horizontal = target.position + offset;
+            Vector3 origin = new Vector3(horizontal.x, target.position.y + 120f, horizontal.z);
+            if (!Physics.Raycast(origin, Vector3.down, out RaycastHit ground, 300f))
+                return;
+
+            GameObject pickup = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            pickup.name = "Gatherable_" + id;
+            pickup.transform.position = ground.point + Vector3.up * 0.45f;
+            pickup.transform.localScale = Vector3.one * 0.65f;
+            var renderer = pickup.GetComponent<Renderer>();
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null) shader = Shader.Find("Standard");
+            var material = new Material(shader) { color = tint };
+            renderer.sharedMaterial = material;
+            var node = pickup.AddComponent<GatherableResource>();
+            node.resourceId = id;
+            node.displayName = label;
+            node.amount = count;
         }
     }
 }
