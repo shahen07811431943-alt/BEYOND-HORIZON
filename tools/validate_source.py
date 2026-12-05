@@ -64,7 +64,7 @@ if builder_path.is_file():
         "AddComponent<BeyondHorizon.Realism.ResourceFieldSpawner>()",
         "motor.inventory = inventory",
         "AddComponent<BeyondHorizon.Realism.MissionDirector>()",
-        "starterMission.missionId = \"first_supply_run\"",
+        "FindProperty(\"startStarterMissionOnAwake\")",
         "resourceField.missions = missionDirector",
         "hud.missions = missionDirector",
     ):
@@ -96,7 +96,7 @@ if resource_path.is_file():
 mission_path = ROOT / "Assets/Scripts/Realism/ObjectiveMissionSystem.cs"
 if mission_path.is_file():
     mission_code = mission_path.read_text(encoding="utf-8")
-    for token in ("StartMission", "ReportProgress", "MissionCompleted"):
+    for token in ("StartMission", "StartStarterMission", "ReportProgress", "MissionCompleted"):
         if token not in mission_code:
             errors.append("mission system is missing: " + token)
 
