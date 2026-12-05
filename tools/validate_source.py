@@ -63,6 +63,10 @@ if builder_path.is_file():
         "AddComponent<BeyondHorizon.Realism.PlayerResourceInventory>()",
         "AddComponent<BeyondHorizon.Realism.ResourceFieldSpawner>()",
         "motor.inventory = inventory",
+        "AddComponent<BeyondHorizon.Realism.MissionDirector>()",
+        "starterMission.missionId = \"first_supply_run\"",
+        "resourceField.missions = missionDirector",
+        "hud.missions = missionDirector",
     ):
         if token not in builder:
             errors.append("playable scene is missing runtime wiring: " + token)
@@ -85,7 +89,7 @@ if motor_path.is_file():
 resource_path = ROOT / "Assets/Scripts/Realism/ResourceGatheringSystem.cs"
 if resource_path.is_file():
     resource_code = resource_path.read_text(encoding="utf-8")
-    for token in ("TryAdd(string id, int amount)", "UsedCapacity", "TryCollect", "Physics.Raycast"):
+    for token in ("TryAdd(string id, int amount)", "UsedCapacity", "TryCollect", "Physics.Raycast", "missions.ReportProgress(ObjectiveType.CollectItem, resourceId, amount)"):
         if token not in resource_code:
             errors.append("resource gathering system is missing: " + token)
 
