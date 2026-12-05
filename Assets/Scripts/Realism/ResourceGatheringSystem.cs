@@ -75,16 +75,19 @@ namespace BeyondHorizon.Realism
         public string displayName = "Wood";
         [Min(1)] public int amount = 1;
         [Min(0.5f)] public float interactionRange = 2.8f;
+        public MissionDirector missionDirector;
         private bool collected;
 
         public string DisplayName => displayName;
         public float DistanceTo(Transform actor) => actor ? Vector3.Distance(actor.position, transform.position) : float.MaxValue;
 
-        public bool TryCollect(PlayerResourceInventory inventory, Transform actor)
+        public bool TryCollect(PlayerResourceInventory inventory, Transform actor, MissionDirector missions = null)
         {
             if (collected || !inventory || !actor || DistanceTo(actor) > interactionRange) return false;
             if (!inventory.TryAdd(resourceId, amount)) return false;
             collected = true;
+            var director = missions ? missions : missionDirector;
+            if (director) director.ReportProgress(ObjectiveType.CollectItem, resourceId, amount);
             gameObject.SetActive(false);
             return true;
         }
@@ -94,6 +97,7 @@ namespace BeyondHorizon.Realism
     public sealed class ResourceFieldSpawner : MonoBehaviour
     {
         public Transform target;
+        public MissionDirector missions;
         private bool spawned;
 
         private void Update()
@@ -143,6 +147,7 @@ namespace BeyondHorizon.Realism
             node.resourceId = id;
             node.displayName = label;
             node.amount = count;
+            node.missionDirector = missions;
         }
     }
 }
