@@ -76,6 +76,8 @@ namespace BeyondHorizon.Realism
         [Min(1)] public int amount = 1;
         [Min(0.5f)] public float interactionRange = 2.8f;
         public MissionDirector missionDirector;
+        public ResourceFieldSpawner ownerField;
+        public string spawnId;
         private bool collected;
 
         public string DisplayName => displayName;
@@ -86,6 +88,7 @@ namespace BeyondHorizon.Realism
             if (collected || !inventory || !actor || DistanceTo(actor) > interactionRange) return false;
             if (!inventory.TryAdd(resourceId, amount)) return false;
             collected = true;
+            if (ownerField) ownerField.MarkCollected(spawnId);
             var director = missions ? missions : missionDirector;
             if (director) director.ReportProgress(ObjectiveType.CollectItem, resourceId, amount);
             gameObject.SetActive(false);
