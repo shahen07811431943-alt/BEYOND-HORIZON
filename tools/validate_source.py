@@ -1,3 +1,4 @@
+import json
 import pathlib
 import sys
 
@@ -19,6 +20,9 @@ required = [
     "Docs/AAA_QUALITY_AND_ASSET_PIPELINE.md",
     "Docs/ART_ASSET_REGISTER.md",
     "Docs/PRODUCTION_TOOLCHAIN.md",
+    "ProjectSettings/ProjectVersion.txt",
+    "Packages/manifest.json",
+    "Assets/Editor/FirstPlayableSliceBuilder.cs",
 ]
 
 errors = []
@@ -35,8 +39,27 @@ for rel in required:
             errors.append("missing UnityEngine import: " + rel)
     print("CHECKED " + rel)
 
+manifest_path = ROOT / "Packages/manifest.json"
+if manifest_path.is_file():
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if "com.unity.render-pipelines.universal" not in manifest.get("dependencies", {}):
+            errors.append("URP package missing from Packages/manifest.json")
+    except json.JSONDecodeError as exc:
+        errors.append("invalid Packages/manifest.json: " + str(exc))
+
+game_mode_path = ROOT / "Assets/Resources/GameModeConfig.json"
+if game_mode_path.is_file():
+    try:
+        mode = json.loads(game_mode_path.read_text(encoding="utf-8"))
+        for key in ("networkingEnabled", "cloudSaveEnabled", "onlineMatchmakingEnabled"):
+            if mode.get(key) is not False:
+                errors.append("offline profile must keep " + key + " false")
+    except json.JSONDecodeError as exc:
+        errors.append("invalid GameModeConfig.json: " + str(exc))
+
 if errors:
     print("\n".join("ERROR " + error for error in errors))
     sys.exit(1)
 
-print("PASS: required files and basic C# structure. This is not a Unity compilation.")
+print("PASS: project skeleton, URP manifest, offline profile and basic C# structure. This is not a Unity compilation.")
