@@ -23,6 +23,7 @@ required = [
     "ProjectSettings/ProjectVersion.txt",
     "Packages/manifest.json",
     "Assets/Editor/FirstPlayableSliceBuilder.cs",
+    "Assets/Scripts/Prototype/PrototypeGameplay.cs",
 ]
 
 errors = []
