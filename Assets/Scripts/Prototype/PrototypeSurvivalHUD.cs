@@ -9,6 +9,7 @@ namespace BeyondHorizon
     {
         public SurvivalVitals vitals;
         public WorldSaveService saveService;
+        public PlayerResourceInventory inventory;
         private string notice = "OFFLINE WORLD READY";
         private float noticeUntil;
 
@@ -29,6 +30,11 @@ namespace BeyondHorizon
                 DrawBar(18, 132, "THIRST", vitals.Thirst, new Color(0.18f, 0.48f, 0.82f));
                 DrawBar(18, 160, "STAMINA", vitals.Stamina, new Color(0.22f, 0.68f, 0.35f));
                 GUI.Label(new Rect(18, 188, 260, 22), "BODY TEMP  " + vitals.BodyTemperature.ToString("0.0") + " C", small);
+            }
+            if (inventory)
+            {
+                GUI.Label(new Rect(18, 298, 360, 22), "BACKPACK  " + inventory.UsedCapacity + "/24", label);
+                GUI.Label(new Rect(18, 322, 430, 44), "WOOD " + inventory.GetAmount("wood") + "   BERRIES " + inventory.GetAmount("berries") + "   SCRAP " + inventory.GetAmount("scrap"), small);
             }
             if (GUI.Button(new Rect(18, 220, 116, 42), "SAVE", GUI.skin.button))
             {
