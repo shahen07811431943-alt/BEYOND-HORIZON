@@ -81,23 +81,6 @@ public sealed class PrototypePlayerMotor : MonoBehaviour
         if (nearest) nearest.TryCollect(inventory, target);
     }
 
-    private void TryInteract()
-    {
-        if (!target || !inventory) return;
-        Collider[] nearby = Physics.OverlapSphere(target.position, 3.2f);
-        GatherableResource nearest = null;
-        float best = float.MaxValue;
-        foreach (var hit in nearby)
-        {
-            if (!hit) continue;
-            var resource = hit.GetComponentInParent<GatherableResource>();
-            if (!resource) continue;
-            float distance = resource.DistanceTo(target);
-            if (distance < best) { best = distance; nearest = resource; }
-        }
-        if (nearest) nearest.TryCollect(inventory, target);
-    }
-
     private void OnGUI()
     {
         const int size = 64;
@@ -115,8 +98,6 @@ public sealed class PrototypePlayerMotor : MonoBehaviour
         if (GUI.RepeatButton(new Rect(left + size * 2f, bottom, size, size), "RIGHT", button)) touchMove.x += 1f;
         if (GUI.Button(new Rect(Screen.width - 112f, Screen.height - 112f, 88f, 88f), "JUMP", button))
             jumpQueued = true;
-        if (GUI.Button(new Rect(Screen.width - 220f, Screen.height - 190f, 196f, 58f), "COLLECT", button))
-            TryInteract();
         if (GUI.Button(new Rect(Screen.width - 220f, Screen.height - 190f, 196f, 58f), "COLLECT", button))
             TryInteract();
     }
