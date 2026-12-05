@@ -24,6 +24,7 @@ required = [
     "Packages/manifest.json",
     "Assets/Editor/FirstPlayableSliceBuilder.cs",
     "Assets/Scripts/Prototype/PrototypeGameplay.cs",
+    "Assets/Plugins/Android/AndroidManifest.xml",
 ]
 
 errors = []
@@ -58,6 +59,13 @@ if game_mode_path.is_file():
                 errors.append("offline profile must keep " + key + " false")
     except json.JSONDecodeError as exc:
         errors.append("invalid GameModeConfig.json: " + str(exc))
+
+manifest_xml = ROOT / "Assets/Plugins/Android/AndroidManifest.xml"
+if manifest_xml.is_file():
+    xml_text = manifest_xml.read_text(encoding="utf-8")
+    for permission in ("android.permission.INTERNET", "android.permission.ACCESS_NETWORK_STATE", "android.permission.ACCESS_WIFI_STATE"):
+        if permission not in xml_text or 'tools:node="remove"' not in xml_text:
+            errors.append("Android manifest must remove network permission: " + permission)
 
 if errors:
     print("\n".join("ERROR " + error for error in errors))
