@@ -70,6 +70,13 @@ if stream_path.is_file():
         if token not in stream_code:
             errors.append("world streaming lifecycle is missing: " + token)
 
+motor_path = ROOT / "Assets/Scripts/Prototype/PrototypeGameplay.cs"
+if motor_path.is_file():
+    motor_code = motor_path.read_text(encoding="utf-8")
+    for token in ("Touchscreen.current", "primaryTouch.delta.ReadValue()", "Screen.width * 0.35f"):
+        if token not in motor_code:
+            errors.append("mobile camera look control is missing: " + token)
+
 save_path = ROOT / "Assets/Scripts/Realism/WorldSaveService.cs"
 if save_path.is_file():
     save_code = save_path.read_text(encoding="utf-8")
