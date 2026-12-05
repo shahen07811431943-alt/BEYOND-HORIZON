@@ -1,4 +1,5 @@
 using UnityEngine;
+using BeyondHorizon.Realism;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -8,10 +9,12 @@ namespace BeyondHorizon
 public sealed class PrototypePlayerMotor : MonoBehaviour
 {
     public Transform target;
+    public SurvivalVitals vitals;
     private CharacterController controller;
     private float verticalVelocity;
     private Vector2 touchMove;
     private bool jumpQueued;
+    private bool sprintHeld;
 
     private void Awake()
     {
@@ -26,6 +29,7 @@ public sealed class PrototypePlayerMotor : MonoBehaviour
 
         float x = touchMove.x;
         float z = touchMove.y;
+        bool sprint = sprintHeld;
 #if ENABLE_INPUT_SYSTEM
         var keyboard = UnityEngine.InputSystem.Keyboard.current;
         if (keyboard != null)
@@ -35,6 +39,7 @@ public sealed class PrototypePlayerMotor : MonoBehaviour
             z += (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed ? 1f : 0f)
                - (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed ? 1f : 0f);
             if (keyboard.spaceKey.wasPressedThisFrame) jumpQueued = true;
+            sprint |= keyboard.leftShiftKey.isPressed;
         }
 #elif ENABLE_LEGACY_INPUT_MANAGER
         x += Input.GetAxisRaw("Horizontal");
@@ -46,10 +51,13 @@ public sealed class PrototypePlayerMotor : MonoBehaviour
         move = Quaternion.Euler(0f, Camera.main ? Camera.main.transform.eulerAngles.y : 0f, 0f) * move;
 
         if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
-        if (controller.isGrounded && jumpQueued) verticalVelocity = 6f;
+        if (controller.isGrounded && jumpQueued && (!vitals || vitals.TryUseStamina(8f))) verticalVelocity = 6f;
         jumpQueued = false;
+        bool canSprint = sprint && move.sqrMagnitude > 0.01f;
+        if (canSprint && vitals) canSprint = vitals.TryUseStamina(16f * Time.deltaTime);
+        float speed = canSprint ? 6.4f : 4.2f;
         verticalVelocity += Physics.gravity.y * Time.deltaTime;
-        controller.Move((move * 4.2f + Vector3.up * verticalVelocity) * Time.deltaTime);
+        controller.Move((move * speed + Vector3.up * verticalVelocity) * Time.deltaTime);
         if (move.sqrMagnitude > 0.01f)
             target.rotation = Quaternion.Slerp(target.rotation, Quaternion.LookRotation(move), 12f * Time.deltaTime);
     }
@@ -64,6 +72,7 @@ public sealed class PrototypePlayerMotor : MonoBehaviour
         GUI.Label(new Rect(20f, 16f, 360f, 30f), "BEYOND HORIZON | OFFLINE PROTOTYPE", label);
 
         touchMove = Vector2.zero;
+        sprintHeld = GUI.RepeatButton(new Rect(Screen.width - 220f, Screen.height - 112f, 88f, 64f), "RUN", button);
         if (GUI.RepeatButton(new Rect(left + size, bottom - size - 8f, size, size), "UP", button)) touchMove.y += 1f;
         if (GUI.RepeatButton(new Rect(left + size, bottom + size + 8f, size, size), "DOWN", button)) touchMove.y -= 1f;
         if (GUI.RepeatButton(new Rect(left, bottom, size, size), "LEFT", button)) touchMove.x -= 1f;
