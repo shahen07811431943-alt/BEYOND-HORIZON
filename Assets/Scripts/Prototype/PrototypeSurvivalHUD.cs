@@ -10,6 +10,7 @@ namespace BeyondHorizon
         public SurvivalVitals vitals;
         public WorldSaveService saveService;
         public PlayerResourceInventory inventory;
+        public MissionDirector missions;
         private string notice = "OFFLINE WORLD READY";
         private float noticeUntil;
 
@@ -36,6 +37,21 @@ namespace BeyondHorizon
                 GUI.Label(new Rect(18, 298, 360, 22), "BACKPACK  " + inventory.UsedCapacity + "/24", label);
                 GUI.Label(new Rect(18, 322, 430, 44), "WOOD " + inventory.GetAmount("wood") + "   BERRIES " + inventory.GetAmount("berries") + "   SCRAP " + inventory.GetAmount("scrap"), small);
             }
+            if (missions && missions.ActiveMission)
+            {
+                GUI.Label(new Rect(18, 370, 430, 24), missions.ActiveMission.title, label);
+                GUI.Label(new Rect(18, 394, 520, 22), missions.ActiveMission.briefing, small);
+                float y = 418;
+                foreach (var objective in missions.ActiveMission.objectives)
+                {
+                    if (objective == null) continue;
+                    string status = objective.currentAmount + "/" + objective.requiredAmount;
+                    GUI.Label(new Rect(18, y, 520, 22), (objective.Complete ? "[DONE] " : "[ ] ") + objective.description + "  " + status, small);
+                    y += 22;
+                }
+            }
+            else if (missions)
+                GUI.Label(new Rect(18, 370, 430, 24), "MISSION COMPLETE", label);
             if (GUI.Button(new Rect(18, 220, 116, 42), "SAVE", GUI.skin.button))
             {
                 if (saveService) { saveService.Save(); SetNotice("LOCAL SAVE WRITTEN"); }
