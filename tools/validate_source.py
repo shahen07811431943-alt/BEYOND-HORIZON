@@ -15,6 +15,7 @@ required = [
     "Assets/Scripts/Realism/SurfaceAudioAndNoise.cs",
     "Assets/Scripts/Realism/WorldAudioDirector.cs",
     "Assets/Scripts/Realism/ObjectiveMissionSystem.cs",
+    "Assets/Scripts/Realism/ResourceGatheringSystem.cs",
     "Docs/REALISM_ARCHITECTURE.md",
     "Docs/PRODUCTION_ROADMAP.md",
     "Docs/AAA_QUALITY_AND_ASSET_PIPELINE.md",
@@ -59,6 +60,9 @@ if builder_path.is_file():
         'FindProperty("target")',
         'FindProperty("terrainMaterial")',
         "motor.vitals = vitals",
+        "AddComponent<BeyondHorizon.Realism.PlayerResourceInventory>()",
+        "AddComponent<BeyondHorizon.Realism.ResourceFieldSpawner>()",
+        "motor.inventory = inventory",
     ):
         if token not in builder:
             errors.append("playable scene is missing runtime wiring: " + token)
@@ -74,9 +78,16 @@ if stream_path.is_file():
 motor_path = ROOT / "Assets/Scripts/Prototype/PrototypeGameplay.cs"
 if motor_path.is_file():
     motor_code = motor_path.read_text(encoding="utf-8")
-    for token in ("Touchscreen.current", "primaryTouch.delta.ReadValue()", "Screen.width - 220f", "TryUseStamina(16f * Time.deltaTime)"):
+    for token in ("Touchscreen.current", "primaryTouch.delta.ReadValue()", "Screen.width - 220f", "TryUseStamina(16f * Time.deltaTime)", "Physics.OverlapSphere", "GatherableResource"):
         if token not in motor_code:
             errors.append("mobile camera or stamina control is missing: " + token)
+
+resource_path = ROOT / "Assets/Scripts/Realism/ResourceGatheringSystem.cs"
+if resource_path.is_file():
+    resource_code = resource_path.read_text(encoding="utf-8")
+    for token in ("TryAdd(string id, int amount)", "UsedCapacity", "TryCollect", "Physics.Raycast"):
+        if token not in resource_code:
+            errors.append("resource gathering system is missing: " + token)
 
 save_path = ROOT / "Assets/Scripts/Realism/WorldSaveService.cs"
 if save_path.is_file():
