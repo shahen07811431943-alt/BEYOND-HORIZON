@@ -68,6 +68,18 @@ namespace BeyondHorizon.Editor
             RenderSettings.fogColor = new Color(0.58f, 0.65f, 0.72f);
             RenderSettings.fogDensity = 0.0015f;
 
+            // Distant greybox silhouettes provide landmarks; these are explicitly not final art.
+            CreateLandmark("Prototype_Ridge_A", new Vector3(-32f, 5f, 55f), new Vector3(34f, 12f, 20f), new Color(0.22f, 0.29f, 0.24f));
+            CreateLandmark("Prototype_Ridge_B", new Vector3(38f, 7f, 82f), new Vector3(42f, 17f, 26f), new Color(0.25f, 0.31f, 0.27f));
+            CreateLandmark("Prototype_Rock_01", new Vector3(8f, 1.3f, 16f), new Vector3(2.8f, 2.2f, 2.5f), new Color(0.34f, 0.33f, 0.29f));
+            CreateLandmark("Prototype_Rock_02", new Vector3(-11f, 0.9f, 24f), new Vector3(2.0f, 1.5f, 2.3f), new Color(0.30f, 0.31f, 0.29f));
+
+            var objective = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            objective.name = "Prototype_Objective_Marker_NOT_FINAL";
+            objective.transform.position = new Vector3(0f, 0.12f, 28f);
+            objective.transform.localScale = new Vector3(1.2f, 0.12f, 1.2f);
+            objective.GetComponent<Renderer>().sharedMaterial = MakeMaterial("Objective_Prototype", new Color(0.85f, 0.62f, 0.18f));
+
             var bootstrap = new GameObject("FirstPlayableSliceBootstrap");
             bootstrap.AddComponent<PrototypePlayerMotor>();
             bootstrap.GetComponent<PrototypePlayerMotor>().target = player.transform;
@@ -76,6 +88,17 @@ namespace BeyondHorizon.Editor
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log("BEYOND HORIZON: first playable prototype scene generated. This is a greybox, not final realistic art.");
+        }
+
+        private static void CreateLandmark(string name, Vector3 position, Vector3 scale, Color color)
+        {
+            var landmark = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            landmark.name = name + "_NOT_FINAL_ART";
+            landmark.transform.position = position;
+            landmark.transform.localScale = scale;
+            landmark.GetComponent<Renderer>().sharedMaterial = MakeMaterial(name + "_Material", color);
+            var collider = landmark.GetComponent<Collider>();
+            if (collider) Object.DestroyImmediate(collider);
         }
 
         private static Material MakeMaterial(string name, Color color)
@@ -93,20 +116,66 @@ namespace BeyondHorizon.Editor
         public Transform target;
         private CharacterController controller;
         private float verticalVelocity;
-        private void Awake() { if (target) controller = target.GetComponent<CharacterController>(); }
+        private Vector2 touchMove;
+        private bool jumpQueued;
+
+        private void Awake()
+        {
+            if (target) controller = target.GetComponent<CharacterController>();
+        }
+
         private void Update()
         {
-            if (!target || !controller) return;
-            float x = Input.GetAxisRaw("Horizontal");
-            float z = Input.GetAxisRaw("Vertical");
-            Vector3 move = new Vector3(x, 0f, z);
+            if (!target) return;
+            if (!controller) controller = target.GetComponent<CharacterController>();
+            if (!controller) return;
+
+            float x = touchMove.x;
+            float z = touchMove.y;
+#if ENABLE_INPUT_SYSTEM
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            if (keyboard != null)
+            {
+                x += (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed ? 1f : 0f)
+                   - (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed ? 1f : 0f);
+                z += (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed ? 1f : 0f)
+                   - (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed ? 1f : 0f);
+                if (keyboard.spaceKey.wasPressedThisFrame) jumpQueued = true;
+            }
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            x += Input.GetAxisRaw("Horizontal");
+            z += Input.GetAxisRaw("Vertical");
+            if (Input.GetButtonDown("Jump")) jumpQueued = true;
+#endif
+            Vector3 move = new Vector3(Mathf.Clamp(x, -1f, 1f), 0f, Mathf.Clamp(z, -1f, 1f));
             if (move.sqrMagnitude > 1f) move.Normalize();
             move = Quaternion.Euler(0f, Camera.main ? Camera.main.transform.eulerAngles.y : 0f, 0f) * move;
+
             if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
-            if (controller.isGrounded && Input.GetButtonDown("Jump")) verticalVelocity = 6f;
+            if (controller.isGrounded && jumpQueued) verticalVelocity = 6f;
+            jumpQueued = false;
             verticalVelocity += Physics.gravity.y * Time.deltaTime;
             controller.Move((move * 4.2f + Vector3.up * verticalVelocity) * Time.deltaTime);
-            if (move.sqrMagnitude > 0.01f) target.rotation = Quaternion.Slerp(target.rotation, Quaternion.LookRotation(move), 12f * Time.deltaTime);
+            if (move.sqrMagnitude > 0.01f)
+                target.rotation = Quaternion.Slerp(target.rotation, Quaternion.LookRotation(move), 12f * Time.deltaTime);
+        }
+
+        private void OnGUI()
+        {
+            const int size = 64;
+            float left = 24f;
+            float bottom = Screen.height - 24f - size;
+            GUIStyle button = new GUIStyle(GUI.skin.button) { fontSize = 24, fontStyle = FontStyle.Bold };
+            GUIStyle label = new GUIStyle(GUI.skin.label) { fontSize = 18, normal = { textColor = Color.white } };
+            GUI.Label(new Rect(20f, 16f, 360f, 30f), "BEYOND HORIZON | OFFLINE PROTOTYPE", label);
+
+            touchMove = Vector2.zero;
+            if (GUI.RepeatButton(new Rect(left + size, bottom - size - 8f, size, size), "UP", button)) touchMove.y += 1f;
+            if (GUI.RepeatButton(new Rect(left + size, bottom + size + 8f, size, size), "DOWN", button)) touchMove.y -= 1f;
+            if (GUI.RepeatButton(new Rect(left, bottom, size, size), "LEFT", button)) touchMove.x -= 1f;
+            if (GUI.RepeatButton(new Rect(left + size * 2f, bottom, size, size), "RIGHT", button)) touchMove.x += 1f;
+            if (GUI.Button(new Rect(Screen.width - 112f, Screen.height - 112f, 88f, 88f), "JUMP", button))
+                jumpQueued = true;
         }
     }
 
