@@ -107,6 +107,7 @@ namespace BeyondHorizon.Editor
             saveObject.FindProperty("player").objectReferenceValue = player.transform;
             saveObject.FindProperty("vitals").objectReferenceValue = vitals;
             saveObject.FindProperty("weather").objectReferenceValue = weather;
+            saveObject.FindProperty("inventory").objectReferenceValue = inventory;
             saveObject.ApplyModifiedPropertiesWithoutUndo();
 
             var hud = bootstrap.AddComponent<PrototypeSurvivalHUD>();
