@@ -30,14 +30,10 @@ namespace BeyondHorizon.Editor
             Directory.CreateDirectory("Assets/Scenes");
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            ground.name = "Prototype_Ground_NOT_FINAL_ART";
-            ground.transform.localScale = new Vector3(30f, 1f, 30f);
-            ground.GetComponent<Renderer>().sharedMaterial = MakeMaterial("Ground_Prototype", new Color(0.20f, 0.28f, 0.18f));
-
+            // The procedural terrain director creates and streams nearby terrain tiles at runtime.
             var player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             player.name = "Player_Prototype_NOT_FINAL_CHARACTER";
-            player.transform.position = new Vector3(0f, 1.1f, 0f);
+            player.transform.position = new Vector3(0f, 32f, 0f);
             // Remove the primitive's collider before adding CharacterController.
             // Keeping both would create overlapping collision responses.
             foreach (var existingCollider in player.GetComponents<Collider>())
@@ -87,6 +83,17 @@ namespace BeyondHorizon.Editor
             var vitals = player.AddComponent<BeyondHorizon.Realism.SurvivalVitals>();
 
             var bootstrap = new GameObject("FirstPlayableSliceBootstrap");
+            var world = bootstrap.AddComponent<BeyondHorizon.World.WorldStreamingDirector>();
+            var worldObject = new SerializedObject(world);
+            worldObject.FindProperty("target").objectReferenceValue = player.transform;
+            worldObject.FindProperty("tileSize").floatValue = 160f;
+            worldObject.FindProperty("viewRadius").intValue = 1;
+            worldObject.FindProperty("verticesPerSide").intValue = 33;
+            worldObject.FindProperty("worldSeed").intValue = 78231;
+            worldObject.FindProperty("heightAmplitude").floatValue = 28f;
+            worldObject.FindProperty("terrainMaterial").objectReferenceValue =
+                MakeMaterial("ProceduralTerrain_Prototype", new Color(0.25f, 0.32f, 0.22f));
+            worldObject.ApplyModifiedPropertiesWithoutUndo();
             var motor = bootstrap.AddComponent<PrototypePlayerMotor>();
             motor.target = player.transform;
 
