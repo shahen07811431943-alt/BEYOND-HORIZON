@@ -66,19 +66,29 @@ public sealed class PrototypePlayerMotor : MonoBehaviour
 
     private void TryInteract()
     {
-        if (!target || !inventory) return;
-        Collider[] nearby = Physics.OverlapSphere(target.position, 3.2f);
-        GatherableResource nearest = null;
+        if (!target) return;
+        Collider[] nearby = Physics.OverlapSphere(target.position, 3.4f);
+        GatherableResource nearestResource = null;
+        WorldInteractable nearestWorldItem = null;
         float best = float.MaxValue;
         foreach (var hit in nearby)
         {
             if (!hit) continue;
             var resource = hit.GetComponentInParent<GatherableResource>();
-            if (!resource) continue;
-            float distance = resource.DistanceTo(target);
-            if (distance < best) { best = distance; nearest = resource; }
+            if (resource)
+            {
+                float distance = resource.DistanceTo(target);
+                if (distance < best) { best = distance; nearestResource = resource; nearestWorldItem = null; }
+            }
+            var worldItem = hit.GetComponentInParent<WorldInteractable>();
+            if (worldItem)
+            {
+                float distance = worldItem.DistanceTo(target);
+                if (distance < best) { best = distance; nearestWorldItem = worldItem; nearestResource = null; }
+            }
         }
-        if (nearest) nearest.TryCollect(inventory, target);
+        if (nearestResource && inventory) nearestResource.TryCollect(inventory, target);
+        else if (nearestWorldItem) nearestWorldItem.TryInteract(inventory, target);
     }
 
     private void OnGUI()
@@ -98,7 +108,7 @@ public sealed class PrototypePlayerMotor : MonoBehaviour
         if (GUI.RepeatButton(new Rect(left + size * 2f, bottom, size, size), "RIGHT", button)) touchMove.x += 1f;
         if (GUI.Button(new Rect(Screen.width - 112f, Screen.height - 112f, 88f, 88f), "JUMP", button))
             jumpQueued = true;
-        if (GUI.Button(new Rect(Screen.width - 220f, Screen.height - 190f, 196f, 58f), "COLLECT", button))
+        if (GUI.Button(new Rect(Screen.width - 220f, Screen.height - 190f, 196f, 58f), "INTERACT", button))
             TryInteract();
     }
 }
