@@ -56,6 +56,8 @@ if builder_path.is_file():
         'FindProperty("player")',
         'FindProperty("vitals")',
         'FindProperty("weather")',
+        'FindProperty("resourceField")',
+        'FindProperty("missions")',
         "AddComponent<BeyondHorizon.World.WorldStreamingDirector>()",
         'FindProperty("target")',
         'FindProperty("terrainMaterial")',
@@ -96,7 +98,7 @@ if resource_path.is_file():
 mission_path = ROOT / "Assets/Scripts/Realism/ObjectiveMissionSystem.cs"
 if mission_path.is_file():
     mission_code = mission_path.read_text(encoding="utf-8")
-    for token in ("StartMission", "StartStarterMission", "ReportProgress", "MissionCompleted", "ExportProgress()", "RestoreProgress(MissionProgressSave saved)"):
+    for token in ("StartMission", "StartStarterMission", "ReportProgress", "MissionCompleted", "ExportProgress()", "RestoreProgress(MissionProgressSave saved)", "completed=!string.IsNullOrEmpty(completedMissionId)"):
         if token not in mission_code:
             errors.append("mission system is missing: " + token)
 
