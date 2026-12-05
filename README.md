@@ -18,6 +18,13 @@ A grounded open-world survival adventure with believable driving, combat, weathe
 - Adaptive three-tier performance controller with frame-time sampling and hysteresis.
 - Surface-based footsteps, world-noise events, data-driven mission objectives and layered cross-fading world ambience.
 
+
+## Confirmed game mode: offline single-player
+- No account, login, matchmaking, game server or internet connection is required for the core game loop.
+- Local save is enabled; cloud save and online matchmaking are disabled in the default profile.
+- Runtime defaults are loaded from `Assets/Resources/GameModeConfig.json` by `OfflineGameModeSettings`.
+- Offline profile validation runs in GitHub Actions. This static check does not replace Unity Editor compilation, Android packaging or on-device QA.
+
 ## Production documentation
 - [Realism architecture](Docs/REALISM_ARCHITECTURE.md)
 - [Quality and asset pipeline](Docs/AAA_QUALITY_AND_ASSET_PIPELINE.md)
