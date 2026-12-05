@@ -76,12 +76,51 @@ public sealed class PrototypePlayerMotor : MonoBehaviour
 public sealed class PrototypeThirdPersonCamera : MonoBehaviour
 {
     public Transform target;
+    [SerializeField] private float touchSensitivity = 0.16f;
+    [SerializeField] private float mouseSensitivity = 2.2f;
+    [SerializeField] private float pitch = 12f;
+    [SerializeField] private float minPitch = -12f;
+    [SerializeField] private float maxPitch = 55f;
+    private float yaw;
+
+    private void Start()
+    {
+        if (target) yaw = target.eulerAngles.y;
+    }
+
     private void LateUpdate()
     {
         if (!target) return;
-        Vector3 desired = target.position + target.rotation * new Vector3(0f, 3.0f, -5.5f);
-        transform.position = Vector3.Lerp(transform.position, desired, 8f * Time.deltaTime);
-        transform.LookAt(target.position + Vector3.up * 1.1f);
+        Vector2 look = Vector2.zero;
+#if ENABLE_INPUT_SYSTEM
+        var screen = UnityEngine.InputSystem.Touchscreen.current;
+        if (screen != null && screen.primaryTouch.press.isPressed)
+        {
+            Vector2 position = screen.primaryTouch.position.ReadValue();
+            if (position.x > Screen.width * 0.35f)
+                look += screen.primaryTouch.delta.ReadValue() * touchSensitivity;
+        }
+        var mouse = UnityEngine.InputSystem.Mouse.current;
+        if (mouse != null && mouse.rightButton.isPressed)
+            look += mouse.delta.ReadValue() * mouseSensitivity * 0.1f;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+        if (Input.touchCount > 0)
+        {
+            Touch touch = Input.GetTouch(0);
+            if (touch.position.x > Screen.width * 0.35f && touch.phase == TouchPhase.Moved)
+                look += touch.deltaPosition * touchSensitivity;
+        }
+        if (Input.GetMouseButton(1))
+            look += new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y")) * mouseSensitivity * 10f;
+#endif
+        yaw += look.x;
+        pitch = Mathf.Clamp(pitch - look.y, minPitch, maxPitch);
+        Quaternion orbit = Quaternion.Euler(pitch, yaw, 0f);
+        Vector3 focus = target.position + Vector3.up * 1.25f;
+        Vector3 desired = focus + orbit * new Vector3(0f, 0.5f, -5.5f);
+        transform.position = Vector3.Lerp(transform.position, desired, 10f * Time.deltaTime);
+        transform.rotation = Quaternion.LookRotation(focus - transform.position, Vector3.up);
     }
+}
 }
 }
