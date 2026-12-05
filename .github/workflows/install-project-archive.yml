@@ -1,6 +1,7 @@
-name: Install Unity source archive and build Android APK
+name: Integrate Unity source and build Android APK
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - 'BEYOND_HORIZON_Project_Source.zip'
@@ -9,38 +10,57 @@ permissions:
   contents: write
 
 jobs:
-  install-and-build:
+  integrate-source:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: true
 
-      - name: Expand Unity project without deleting existing gameplay systems
+      - name: Verify and expand Unity source archive
         shell: bash
         run: |
           set -euo pipefail
+          test -f BEYOND_HORIZON_Project_Source.zip || { echo "::error::Add BEYOND_HORIZON_Project_Source.zip to the repository root."; exit 1; }
+          unzip -tq BEYOND_HORIZON_Project_Source.zip
           mkdir -p /tmp/bh-source Assets Packages ProjectSettings .github/workflows
           unzip -q BEYOND_HORIZON_Project_Source.zip -d /tmp/bh-source
-          if [ -d /tmp/bh-source/Assets ]; then cp -a /tmp/bh-source/Assets/. Assets/; fi
-          if [ -d /tmp/bh-source/Packages ]; then cp -a /tmp/bh-source/Packages/. Packages/; fi
-          if [ -d /tmp/bh-source/ProjectSettings ]; then cp -a /tmp/bh-source/ProjectSettings/. ProjectSettings/; fi
+          test -f /tmp/bh-source/ProjectSettings/ProjectVersion.txt
+          test -f /tmp/bh-source/Packages/manifest.json
+          cp -a /tmp/bh-source/Assets/. Assets/
+          cp -a /tmp/bh-source/Packages/. Packages/
+          cp -a /tmp/bh-source/ProjectSettings/. ProjectSettings/
           if [ -f /tmp/bh-source/.gitignore ]; then cp -f /tmp/bh-source/.gitignore .gitignore; fi
-          cp -f /tmp/bh-source/.github/workflows/android-build.yml .github/workflows/android-build.yml
-          cp -f /tmp/bh-source/.github/workflows/validate.yml .github/workflows/validate.yml
-          rm -f BEYOND_HORIZON_Project_Source.zip
+          if [ -f /tmp/bh-source/.github/workflows/android-build.yml ]; then cp -f /tmp/bh-source/.github/workflows/android-build.yml .github/workflows/android-build.yml; fi
+          if [ -f /tmp/bh-source/.github/workflows/validate.yml ]; then cp -f /tmp/bh-source/.github/workflows/validate.yml .github/workflows/validate.yml; fi
 
-      - name: Check Unity license secret
+      - name: Commit integrated Unity project
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Assets Packages ProjectSettings .gitignore .github/workflows
+          git commit -m "Integrate BEYOND HORIZON Unity project source" || echo "No project changes to commit"
+          git push
+
+  build-android:
+    needs: integrate-source
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Check Unity license
         shell: bash
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
         run: |
           if [ -z "${UNITY_LICENSE:-}" ]; then
-            echo "::error::Missing repository Actions secret UNITY_LICENSE. Add your Unity license XML as this secret, then upload the source archive again."
+            echo "::error::Missing Actions secret UNITY_LICENSE. Add the Unity license XML in Settings > Secrets and variables > Actions."
             exit 1
           fi
-
-      - name: Build installable Android APK
+      - name: Build Android APK
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -51,21 +71,10 @@ jobs:
           buildsPath: build
           allowDirtyBuild: true
           customParameters: -quit
-
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: BEYOND-HORIZON-Android-APK
           path: build/Android/**/*.apk
           if-no-files-found: error
           retention-days: 14
-
-      - name: Commit integrated Unity project
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Assets Packages ProjectSettings .gitignore .github/workflows/android-build.yml .github/workflows/validate.yml
-          git commit -m "Integrate Unity 6 playable prototype and Android build pipeline" || echo "No project changes to commit"
-          git push
