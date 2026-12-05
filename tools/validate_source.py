@@ -89,7 +89,7 @@ if motor_path.is_file():
 resource_path = ROOT / "Assets/Scripts/Realism/ResourceGatheringSystem.cs"
 if resource_path.is_file():
     resource_code = resource_path.read_text(encoding="utf-8")
-    for token in ("TryAdd(string id, int amount)", "UsedCapacity", "TryCollect", "Physics.Raycast", "missions.ReportProgress(ObjectiveType.CollectItem, resourceId, amount)"):
+    for token in ("TryAdd(string id, int amount)", "UsedCapacity", "TryCollect", "Physics.Raycast", "director.ReportProgress(ObjectiveType.CollectItem, resourceId, amount)"):
         if token not in resource_code:
             errors.append("resource gathering system is missing: " + token)
 
