@@ -38,6 +38,30 @@ namespace BeyondHorizon.Realism
         }
 
         public IReadOnlyList<ResourceCount> Items => items;
+
+        public ResourceCount[] ExportItems()
+        {
+            var copy = new ResourceCount[items.Count];
+            for (int i = 0; i < items.Count; i++)
+                copy[i] = items[i] == null ? new ResourceCount() : new ResourceCount { resourceId = items[i].resourceId, amount = items[i].amount };
+            return copy;
+        }
+
+        public void RestoreItems(ResourceCount[] saved)
+        {
+            items.Clear();
+            if (saved != null)
+            {
+                foreach (var entry in saved)
+                {
+                    if (entry == null || string.IsNullOrWhiteSpace(entry.resourceId) || entry.amount <= 0) continue;
+                    int accepted = Mathf.Min(entry.amount, Mathf.Max(0, capacity - UsedCapacity));
+                    if (accepted <= 0) break;
+                    items.Add(new ResourceCount { resourceId = entry.resourceId, amount = accepted });
+                }
+            }
+            Changed?.Invoke();
+        }
         public int UsedCapacity
         {
             get { int total = 0; foreach (var item in items) if (item != null) total += Mathf.Max(0, item.amount); return total; }
