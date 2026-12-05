@@ -10,6 +10,7 @@ public sealed class PrototypePlayerMotor : MonoBehaviour
 {
     public Transform target;
     public SurvivalVitals vitals;
+    public BeyondHorizon.Realism.PlayerResourceInventory inventory;
     private CharacterController controller;
     private float verticalVelocity;
     private Vector2 touchMove;
@@ -39,6 +40,7 @@ public sealed class PrototypePlayerMotor : MonoBehaviour
             z += (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed ? 1f : 0f)
                - (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed ? 1f : 0f);
             if (keyboard.spaceKey.wasPressedThisFrame) jumpQueued = true;
+            if (keyboard.eKey.wasPressedThisFrame) TryInteract();
             sprint |= keyboard.leftShiftKey.isPressed;
         }
 #elif ENABLE_LEGACY_INPUT_MANAGER
@@ -62,6 +64,23 @@ public sealed class PrototypePlayerMotor : MonoBehaviour
             target.rotation = Quaternion.Slerp(target.rotation, Quaternion.LookRotation(move), 12f * Time.deltaTime);
     }
 
+    private void TryInteract()
+    {
+        if (!target || !inventory) return;
+        Collider[] nearby = Physics.OverlapSphere(target.position, 3.2f);
+        GatherableResource nearest = null;
+        float best = float.MaxValue;
+        foreach (var hit in nearby)
+        {
+            if (!hit) continue;
+            var resource = hit.GetComponentInParent<GatherableResource>();
+            if (!resource) continue;
+            float distance = resource.DistanceTo(target);
+            if (distance < best) { best = distance; nearest = resource; }
+        }
+        if (nearest) nearest.TryCollect(inventory, target);
+    }
+
     private void OnGUI()
     {
         const int size = 64;
@@ -79,6 +98,8 @@ public sealed class PrototypePlayerMotor : MonoBehaviour
         if (GUI.RepeatButton(new Rect(left + size * 2f, bottom, size, size), "RIGHT", button)) touchMove.x += 1f;
         if (GUI.Button(new Rect(Screen.width - 112f, Screen.height - 112f, 88f, 88f), "JUMP", button))
             jumpQueued = true;
+        if (GUI.Button(new Rect(Screen.width - 220f, Screen.height - 190f, 196f, 58f), "COLLECT", button))
+            TryInteract();
     }
 }
 
