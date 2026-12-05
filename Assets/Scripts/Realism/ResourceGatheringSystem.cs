@@ -98,7 +98,11 @@ namespace BeyondHorizon.Realism
     {
         public Transform target;
         public MissionDirector missions;
-        private bool spawned;\n        private readonly HashSet<string> collectedIds = new HashSet<string>();\n        public string[] ExportCollected() { var result = new string[collectedIds.Count]; collectedIds.CopyTo(result); return result; }\n        public void RestoreCollected(string[] ids) { collectedIds.Clear(); if (ids != null) foreach (var id in ids) if (!string.IsNullOrWhiteSpace(id)) collectedIds.Add(id); foreach (var node in FindObjectsOfType<GatherableResource>()) if (node && collectedIds.Contains(node.spawnId)) node.gameObject.SetActive(false); }\n        public void MarkCollected(string id) { if (!string.IsNullOrWhiteSpace(id)) collectedIds.Add(id); }
+        private bool spawned;
+        private readonly HashSet<string> collectedIds = new HashSet<string>();
+        public string[] ExportCollected() { var result = new string[collectedIds.Count]; collectedIds.CopyTo(result); return result; }
+        public void RestoreCollected(string[] ids) { collectedIds.Clear(); if (ids != null) foreach (var id in ids) if (!string.IsNullOrWhiteSpace(id)) collectedIds.Add(id); foreach (var node in FindObjectsOfType<GatherableResource>()) if (node && collectedIds.Contains(node.spawnId)) node.gameObject.SetActive(false); }
+        public void MarkCollected(string id) { if (!string.IsNullOrWhiteSpace(id)) collectedIds.Add(id); }
 
         private void Update()
         {
@@ -147,7 +151,9 @@ namespace BeyondHorizon.Realism
             node.resourceId = id;
             node.displayName = label;
             node.amount = count;
-            node.missionDirector = missions;\n            node.ownerField = this;\n            node.spawnId = id;\n            node.ownerField = this;\n            node.spawnId = id;
+            node.missionDirector = missions;
+            node.ownerField = this;
+            node.spawnId = id;
         }
     }
 }
