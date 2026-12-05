@@ -97,7 +97,7 @@ public sealed class PrototypeThirdPersonCamera : MonoBehaviour
         if (screen != null && screen.primaryTouch.press.isPressed)
         {
             Vector2 position = screen.primaryTouch.position.ReadValue();
-            if (position.x > Screen.width * 0.35f)
+            if (position.x > Screen.width * 0.35f && position.y > Screen.height * 0.22f)
                 look += screen.primaryTouch.delta.ReadValue() * touchSensitivity;
         }
         var mouse = UnityEngine.InputSystem.Mouse.current;
@@ -107,7 +107,7 @@ public sealed class PrototypeThirdPersonCamera : MonoBehaviour
         if (Input.touchCount > 0)
         {
             Touch touch = Input.GetTouch(0);
-            if (touch.position.x > Screen.width * 0.35f && touch.phase == TouchPhase.Moved)
+            if (touch.position.x > Screen.width * 0.35f && touch.position.y > Screen.height * 0.22f && touch.phase == TouchPhase.Moved)
                 look += touch.deltaPosition * touchSensitivity;
         }
         if (Input.GetMouseButton(1))
