@@ -58,6 +58,7 @@ if builder_path.is_file():
         "AddComponent<BeyondHorizon.World.WorldStreamingDirector>()",
         'FindProperty("target")',
         'FindProperty("terrainMaterial")',
+        "motor.vitals = vitals",
     ):
         if token not in builder:
             errors.append("playable scene is missing runtime wiring: " + token)
@@ -73,9 +74,9 @@ if stream_path.is_file():
 motor_path = ROOT / "Assets/Scripts/Prototype/PrototypeGameplay.cs"
 if motor_path.is_file():
     motor_code = motor_path.read_text(encoding="utf-8")
-    for token in ("Touchscreen.current", "primaryTouch.delta.ReadValue()", "Screen.width * 0.35f"):
+    for token in ("Touchscreen.current", "primaryTouch.delta.ReadValue()", "Screen.width - 220f", "TryUseStamina(16f * Time.deltaTime)"):
         if token not in motor_code:
-            errors.append("mobile camera look control is missing: " + token)
+            errors.append("mobile camera or stamina control is missing: " + token)
 
 save_path = ROOT / "Assets/Scripts/Realism/WorldSaveService.cs"
 if save_path.is_file():
