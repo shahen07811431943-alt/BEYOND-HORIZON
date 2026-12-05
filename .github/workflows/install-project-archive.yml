@@ -5,47 +5,49 @@ on:
   push:
     paths:
       - 'BEYOND_HORIZON_Project_Source.zip'
+      - 'Assets/**'
+      - 'Packages/manifest.json'
+      - 'ProjectSettings/ProjectVersion.txt'
 
 permissions:
   contents: write
 
 jobs:
-  integrate-source:
+  prepare-project:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: true
 
-      - name: Verify and expand Unity source archive
+      - name: Integrate optional starter archive
         shell: bash
         run: |
           set -euo pipefail
-          test -f BEYOND_HORIZON_Project_Source.zip || { echo "::error::Add BEYOND_HORIZON_Project_Source.zip to the repository root."; exit 1; }
-          unzip -tq BEYOND_HORIZON_Project_Source.zip
-          mkdir -p /tmp/bh-source Assets Packages ProjectSettings .github/workflows
-          unzip -q BEYOND_HORIZON_Project_Source.zip -d /tmp/bh-source
-          test -f /tmp/bh-source/ProjectSettings/ProjectVersion.txt
-          test -f /tmp/bh-source/Packages/manifest.json
-          cp -a /tmp/bh-source/Assets/. Assets/
-          cp -a /tmp/bh-source/Packages/. Packages/
-          cp -a /tmp/bh-source/ProjectSettings/. ProjectSettings/
-          if [ -f /tmp/bh-source/.gitignore ]; then cp -f /tmp/bh-source/.gitignore .gitignore; fi
-          if [ -f /tmp/bh-source/.github/workflows/android-build.yml ]; then cp -f /tmp/bh-source/.github/workflows/android-build.yml .github/workflows/android-build.yml; fi
-          if [ -f /tmp/bh-source/.github/workflows/validate.yml ]; then cp -f /tmp/bh-source/.github/workflows/validate.yml .github/workflows/validate.yml; fi
-
-      - name: Commit integrated Unity project
-        shell: bash
-        run: |
-          set -euo pipefail
+          if [ -f BEYOND_HORIZON_Project_Source.zip ]; then
+            unzip -tq BEYOND_HORIZON_Project_Source.zip
+            mkdir -p /tmp/bh-source Assets Packages ProjectSettings .github/workflows
+            unzip -q BEYOND_HORIZON_Project_Source.zip -d /tmp/bh-source
+            test -f /tmp/bh-source/ProjectSettings/ProjectVersion.txt
+            test -f /tmp/bh-source/Packages/manifest.json
+            cp -a /tmp/bh-source/Assets/. Assets/
+            cp -a /tmp/bh-source/Packages/. Packages/
+            cp -a /tmp/bh-source/ProjectSettings/. ProjectSettings/
+            if [ -f /tmp/bh-source/.gitignore ]; then cp -f /tmp/bh-source/.gitignore .gitignore; fi
+          else
+            echo "No starter archive supplied; using the Unity project source already in this repository."
+          fi
+          test -f ProjectSettings/ProjectVersion.txt
+          test -f Packages/manifest.json
+          test -d Assets/Scripts
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Assets Packages ProjectSettings .gitignore .github/workflows
+          git add Assets Packages ProjectSettings .gitignore
           git commit -m "Integrate BEYOND HORIZON Unity project source" || echo "No project changes to commit"
           git push
 
   build-android:
-    needs: integrate-source
+    needs: prepare-project
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -60,7 +62,7 @@ jobs:
             echo "::error::Missing Actions secret UNITY_LICENSE. Add the Unity license XML in Settings > Secrets and variables > Actions."
             exit 1
           fi
-      - name: Build Android APK
+      - name: Generate first playable prototype scene
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -70,7 +72,7 @@ jobs:
           buildName: BEYOND_HORIZON
           buildsPath: build
           allowDirtyBuild: true
-          customParameters: -quit
+          customParameters: -executeMethod BeyondHorizon.Editor.FirstPlayableSliceBuilder.Build
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
