@@ -38,11 +38,11 @@ namespace BeyondHorizon.Editor
             var player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             player.name = "Player_Prototype_NOT_FINAL_CHARACTER";
             player.transform.position = new Vector3(0f, 1.1f, 0f);
-            player.AddComponent<Rigidbody>().constraints = RigidbodyConstraints.FreezeRotation;
-            player.AddComponent<CapsuleCollider>();
+            // Remove the primitive's collider before adding CharacterController.
+            // Keeping both would create overlapping collision responses.
+            foreach (var existingCollider in player.GetComponents<Collider>())
+                Object.DestroyImmediate(existingCollider);
             var controller = player.AddComponent<CharacterController>();
-            Object.DestroyImmediate(player.GetComponent<Rigidbody>());
-            Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
             controller.height = 1.8f;
             controller.radius = 0.35f;
 
@@ -60,6 +60,10 @@ namespace BeyondHorizon.Editor
             light.type = LightType.Directional;
             light.intensity = 1.15f;
             RenderSettings.sun = light;
+            var weather = sun.AddComponent<BeyondHorizon.Realism.WeatherAndTimeSystem>();
+            var weatherObject = new SerializedObject(weather);
+            weatherObject.FindProperty("sun").objectReferenceValue = light;
+            weatherObject.ApplyModifiedPropertiesWithoutUndo();
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.38f, 0.48f, 0.62f);
             RenderSettings.ambientEquatorColor = new Color(0.28f, 0.30f, 0.25f);
@@ -80,9 +84,22 @@ namespace BeyondHorizon.Editor
             objective.transform.localScale = new Vector3(1.2f, 0.12f, 1.2f);
             objective.GetComponent<Renderer>().sharedMaterial = MakeMaterial("Objective_Prototype", new Color(0.85f, 0.62f, 0.18f));
 
+            var vitals = player.AddComponent<BeyondHorizon.Realism.SurvivalVitals>();
+
             var bootstrap = new GameObject("FirstPlayableSliceBootstrap");
-            bootstrap.AddComponent<PrototypePlayerMotor>();
-            bootstrap.GetComponent<PrototypePlayerMotor>().target = player.transform;
+            var motor = bootstrap.AddComponent<PrototypePlayerMotor>();
+            motor.target = player.transform;
+
+            var saveService = bootstrap.AddComponent<BeyondHorizon.Realism.WorldSaveService>();
+            var saveObject = new SerializedObject(saveService);
+            saveObject.FindProperty("player").objectReferenceValue = player.transform;
+            saveObject.FindProperty("vitals").objectReferenceValue = vitals;
+            saveObject.FindProperty("weather").objectReferenceValue = weather;
+            saveObject.ApplyModifiedPropertiesWithoutUndo();
+
+            var hud = bootstrap.AddComponent<PrototypeSurvivalHUD>();
+            hud.vitals = vitals;
+            hud.saveService = saveService;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
