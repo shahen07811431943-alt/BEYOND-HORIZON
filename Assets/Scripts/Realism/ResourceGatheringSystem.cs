@@ -147,7 +147,7 @@ namespace BeyondHorizon.Realism
             node.resourceId = id;
             node.displayName = label;
             node.amount = count;
-            node.missionDirector = missions;
+            node.missionDirector = missions;\n            node.ownerField = this;\n            node.spawnId = id;
         }
     }
 }
