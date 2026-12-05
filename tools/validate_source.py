@@ -93,6 +93,13 @@ if resource_path.is_file():
         if token not in resource_code:
             errors.append("resource gathering system is missing: " + token)
 
+mission_path = ROOT / "Assets/Scripts/Realism/ObjectiveMissionSystem.cs"
+if mission_path.is_file():
+    mission_code = mission_path.read_text(encoding="utf-8")
+    for token in ("StartMission", "ReportProgress", "MissionCompleted"):
+        if token not in mission_code:
+            errors.append("mission system is missing: " + token)
+
 save_path = ROOT / "Assets/Scripts/Realism/WorldSaveService.cs"
 if save_path.is_file():
     save_code = save_path.read_text(encoding="utf-8")
