@@ -96,6 +96,7 @@ namespace BeyondHorizon.Editor
             worldObject.ApplyModifiedPropertiesWithoutUndo();
             var motor = bootstrap.AddComponent<PrototypePlayerMotor>();
             motor.target = player.transform;
+            motor.vitals = vitals;
 
             var saveService = bootstrap.AddComponent<BeyondHorizon.Realism.WorldSaveService>();
             var saveObject = new SerializedObject(saveService);
