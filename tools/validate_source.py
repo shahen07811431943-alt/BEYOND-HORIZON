@@ -94,6 +94,9 @@ if save_path.is_file():
     save_code = save_path.read_text(encoding="utf-8")
     if 'SavePath+".bak"' not in save_code or 'File.Move(temp,SavePath)' not in save_code:
         errors.append("local save replacement must preserve/restore the previous save")
+    for token in ("resourceInventory=inventory?inventory.ExportItems()", "inventory.RestoreItems(data.resourceInventory)"):
+        if token not in save_code:
+            errors.append("local save does not preserve resource inventory: " + token)
 
 manifest_path = ROOT / "Packages/manifest.json"
 if manifest_path.is_file():
