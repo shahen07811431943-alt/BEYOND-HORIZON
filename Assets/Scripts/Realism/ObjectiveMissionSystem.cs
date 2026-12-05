@@ -5,7 +5,21 @@ public enum ObjectiveType{ReachLocation,CollectItem,EliminateTarget,Interact}
 [CreateAssetMenu(menuName="Beyond Horizon/Mission",fileName="Mission")]
 public sealed class MissionDefinition:ScriptableObject{public string missionId;public string title;[TextArea] public string briefing;public int rewardCredits;public MissionObjective[] objectives;}
 public sealed class MissionDirector:MonoBehaviour{
-[SerializeField] private MissionDefinition activeMission;public event Action<MissionDefinition> MissionStarted;public event Action<MissionObjective> ObjectiveUpdated;public event Action<MissionDefinition> MissionCompleted;private readonly Dictionary<string,int> progress=new();public MissionDefinition ActiveMission=>activeMission;
+[SerializeField] private MissionDefinition activeMission;
+[SerializeField] private bool startStarterMissionOnAwake;
+private void Awake(){if(startStarterMissionOnAwake)StartStarterMission();}
+public void StartStarterMission(){
+var mission=ScriptableObject.CreateInstance<MissionDefinition>();
+mission.missionId="first_supply_run";
+mission.title="FIRST SUPPLY RUN";
+mission.briefing="Collect the nearby supplies to prepare for the journey.";
+mission.objectives=new[]{
+new MissionObjective{id="wood",description="Collect 3 wood",type=ObjectiveType.CollectItem,targetId="wood",requiredAmount=3},
+new MissionObjective{id="berries",description="Collect 2 wild berries",type=ObjectiveType.CollectItem,targetId="berries",requiredAmount=2},
+new MissionObjective{id="scrap",description="Collect 2 metal scrap",type=ObjectiveType.CollectItem,targetId="scrap",requiredAmount=2}
+};
+StartMission(mission);
+}public event Action<MissionDefinition> MissionStarted;public event Action<MissionObjective> ObjectiveUpdated;public event Action<MissionDefinition> MissionCompleted;private readonly Dictionary<string,int> progress=new();public MissionDefinition ActiveMission=>activeMission;
 public void StartMission(MissionDefinition mission){if(!mission||string.IsNullOrWhiteSpace(mission.missionId))return;activeMission=mission;progress.Clear();if(mission.objectives!=null)foreach(var o in mission.objectives)if(o!=null&&!string.IsNullOrWhiteSpace(o.id)){progress[o.id]=0;o.currentAmount=0;}MissionStarted?.Invoke(activeMission);}
 public void ReportProgress(ObjectiveType type,string targetId,int amount=1){if(!activeMission||activeMission.objectives==null||amount<=0)return;foreach(var o in activeMission.objectives){if(o==null||o.type!=type||o.targetId!=targetId||o.Complete)continue;int current=progress.TryGetValue(o.id,out var old)?old:0;current=Mathf.Min(Mathf.Max(1,o.requiredAmount),current+amount);progress[o.id]=current;o.currentAmount=current;ObjectiveUpdated?.Invoke(o);}bool done=true;foreach(var o in activeMission.objectives)if(o!=null&&!o.Complete){done=false;break;}if(done){var completed=activeMission;activeMission=null;MissionCompleted?.Invoke(completed);}}
 public int GetProgress(string id)=>progress.TryGetValue(id,out var value)?value:0;
