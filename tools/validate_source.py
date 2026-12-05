@@ -16,6 +16,7 @@ required = [
     "Assets/Scripts/Realism/WorldAudioDirector.cs",
     "Assets/Scripts/Realism/ObjectiveMissionSystem.cs",
     "Assets/Scripts/Realism/ResourceGatheringSystem.cs",
+    "Assets/Scripts/Realism/WorldInteractionSystem.cs",
     "Docs/REALISM_ARCHITECTURE.md",
     "Docs/PRODUCTION_ROADMAP.md",
     "Docs/AAA_QUALITY_AND_ASSET_PIPELINE.md",
@@ -58,6 +59,9 @@ if builder_path.is_file():
         'FindProperty("weather")',
         'FindProperty("resourceField")',
         'FindProperty("missions")',
+        'FindProperty("interactions")',
+        "AddComponent<BeyondHorizon.Realism.WorldInteractionField>()",
+        "interactionField.target = player.transform",
         "AddComponent<BeyondHorizon.World.WorldStreamingDirector>()",
         'FindProperty("target")',
         'FindProperty("terrainMaterial")',
@@ -84,9 +88,16 @@ if stream_path.is_file():
 motor_path = ROOT / "Assets/Scripts/Prototype/PrototypeGameplay.cs"
 if motor_path.is_file():
     motor_code = motor_path.read_text(encoding="utf-8")
-    for token in ("Touchscreen.current", "primaryTouch.delta.ReadValue()", "Screen.width - 220f", "TryUseStamina(16f * Time.deltaTime)", "Physics.OverlapSphere", "GatherableResource"):
+    for token in ("Touchscreen.current", "primaryTouch.delta.ReadValue()", "Screen.width - 220f", "TryUseStamina(16f * Time.deltaTime)", "Physics.OverlapSphere", "GatherableResource", "WorldInteractable", "TryInteract(inventory, target)"):
         if token not in motor_code:
             errors.append("mobile camera or stamina control is missing: " + token)
+
+interaction_path = ROOT / "Assets/Scripts/Realism/WorldInteractionSystem.cs"
+if interaction_path.is_file():
+    interaction_code = interaction_path.read_text(encoding="utf-8")
+    for token in ("WorldInteractableKind", "TryInteract", "ExportStates()", "RestoreStates(WorldInteractionState[] saved)", "first_supply_crate", "roadside_gate"):
+        if token not in interaction_code:
+            errors.append("world interaction system is missing: " + token)
 
 resource_path = ROOT / "Assets/Scripts/Realism/ResourceGatheringSystem.cs"
 if resource_path.is_file():
@@ -107,7 +118,9 @@ if save_path.is_file():
     save_code = save_path.read_text(encoding="utf-8")
     if 'SavePath+".bak"' not in save_code or 'File.Move(temp,SavePath)' not in save_code:
         errors.append("local save replacement must preserve/restore the previous save")
-    for token in ("resourceInventory=inventory?inventory.ExportItems()", "inventory.RestoreItems(data.resourceInventory)", "resourceField.RestoreCollected(data.collectedResourceIds)", "missions.RestoreProgress(data.missionProgress)", "missionProgress=missions?missions.ExportProgress():null", "collectedResourceIds=resourceField?resourceField.ExportCollected():Array.Empty<string>()"):
+    for token in ("resourceInventory=inventory?inventory.ExportItems()", "inventory.RestoreItems(data.resourceInventory)", "resourceField.RestoreCollected(data.collectedResourceIds)", "missions.RestoreProgress(data.missionProgress)", "missionProgress=missions?missions.ExportProgress():null", "collectedResourceIds=resourceField?resourceField.ExportCollected():Array.Empty<string>()",
+        "worldInteractions=interactions?interactions.ExportStates():Array.Empty<WorldInteractionState>()",
+        "interactions.RestoreStates(data.worldInteractions)"):
         if token not in save_code:
             errors.append("local save does not preserve resource inventory: " + token)
 
