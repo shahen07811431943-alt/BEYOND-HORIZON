@@ -15,6 +15,15 @@ namespace BeyondHorizon.Editor
     {
         private const string ScenePath = "Assets/Scenes/FirstPlayableSlice.unity";
 
+        [InitializeOnLoadMethod]
+        private static void EnsureSceneExists()
+        {
+            EditorApplication.delayCall += () =>
+            {
+                if (!File.Exists(ScenePath)) Build();
+            };
+        }
+
         [MenuItem("Beyond Horizon/Build First Playable Slice")]
         public static void Build()
         {
