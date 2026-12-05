@@ -89,14 +89,14 @@ if motor_path.is_file():
 resource_path = ROOT / "Assets/Scripts/Realism/ResourceGatheringSystem.cs"
 if resource_path.is_file():
     resource_code = resource_path.read_text(encoding="utf-8")
-    for token in ("TryAdd(string id, int amount)", "UsedCapacity", "TryCollect", "Physics.Raycast", "director.ReportProgress(ObjectiveType.CollectItem, resourceId, amount)"):
+    for token in ("TryAdd(string id, int amount)", "UsedCapacity", "TryCollect", "Physics.Raycast", "director.ReportProgress(ObjectiveType.CollectItem, resourceId, amount)", "ownerField.MarkCollected(spawnId)", "ExportCollected()", "RestoreCollected(string[] ids)"):
         if token not in resource_code:
             errors.append("resource gathering system is missing: " + token)
 
 mission_path = ROOT / "Assets/Scripts/Realism/ObjectiveMissionSystem.cs"
 if mission_path.is_file():
     mission_code = mission_path.read_text(encoding="utf-8")
-    for token in ("StartMission", "StartStarterMission", "ReportProgress", "MissionCompleted"):
+    for token in ("StartMission", "StartStarterMission", "ReportProgress", "MissionCompleted", "ExportProgress()", "RestoreProgress(MissionProgressSave saved)"):
         if token not in mission_code:
             errors.append("mission system is missing: " + token)
 
@@ -105,7 +105,7 @@ if save_path.is_file():
     save_code = save_path.read_text(encoding="utf-8")
     if 'SavePath+".bak"' not in save_code or 'File.Move(temp,SavePath)' not in save_code:
         errors.append("local save replacement must preserve/restore the previous save")
-    for token in ("resourceInventory=inventory?inventory.ExportItems()", "inventory.RestoreItems(data.resourceInventory)"):
+    for token in ("resourceInventory=inventory?inventory.ExportItems()", "inventory.RestoreItems(data.resourceInventory)", "resourceField.RestoreCollected(data.collectedResourceIds)", "missions.RestoreProgress(data.missionProgress)", "missionProgress=missions?missions.ExportProgress():null", "collectedResourceIds=resourceField?resourceField.ExportCollected():Array.Empty<string>()"):
         if token not in save_code:
             errors.append("local save does not preserve resource inventory: " + token)
 
