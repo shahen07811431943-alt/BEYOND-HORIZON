@@ -62,7 +62,7 @@ if builder_path.is_file():
 save_path = ROOT / "Assets/Scripts/Realism/WorldSaveService.cs"
 if save_path.is_file():
     save_code = save_path.read_text(encoding="utf-8")
-    if 'SavePath + ".bak"' not in save_code or 'File.Move(temp,SavePath)' not in save_code:
+    if 'SavePath+".bak"' not in save_code or 'File.Move(temp,SavePath)' not in save_code:
         errors.append("local save replacement must preserve/restore the previous save")
 
 manifest_path = ROOT / "Packages/manifest.json"
