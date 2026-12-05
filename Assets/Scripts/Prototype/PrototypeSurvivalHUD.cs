@@ -4,6 +4,7 @@ using BeyondHorizon.Realism;
 namespace BeyondHorizon
 {
     /// <summary>On-screen prototype status and local save controls. UI is intentionally temporary.</summary>
+    // All save data stays under Application.persistentDataPath; no remote services are used.
     public sealed class PrototypeSurvivalHUD : MonoBehaviour
     {
         public SurvivalVitals vitals;
