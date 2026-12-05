@@ -107,14 +107,18 @@ namespace BeyondHorizon.Editor
             resourceField.target = player.transform;
             resourceField.missions = missionDirector;
 
-            var interactionField = bootstrap.AddComponent<BeyondHorizon.Realism.WorldInteractionField>();\n            interactionField.target = player.transform;\n\n            var saveService = bootstrap.AddComponent<BeyondHorizon.Realism.WorldSaveService>();
+            var interactionField = bootstrap.AddComponent<BeyondHorizon.Realism.WorldInteractionField>();
+            interactionField.target = player.transform;
+
+            var saveService = bootstrap.AddComponent<BeyondHorizon.Realism.WorldSaveService>();
             var saveObject = new SerializedObject(saveService);
             saveObject.FindProperty("player").objectReferenceValue = player.transform;
             saveObject.FindProperty("vitals").objectReferenceValue = vitals;
             saveObject.FindProperty("weather").objectReferenceValue = weather;
             saveObject.FindProperty("inventory").objectReferenceValue = inventory;
             saveObject.FindProperty("resourceField").objectReferenceValue = resourceField;
-            saveObject.FindProperty("missions").objectReferenceValue = missionDirector;\n            saveObject.FindProperty("interactions").objectReferenceValue = interactionField;
+            saveObject.FindProperty("missions").objectReferenceValue = missionDirector;
+            saveObject.FindProperty("interactions").objectReferenceValue = interactionField;
             saveObject.ApplyModifiedPropertiesWithoutUndo();
 
             var hud = bootstrap.AddComponent<PrototypeSurvivalHUD>();
