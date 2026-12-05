@@ -75,6 +75,8 @@ namespace BeyondHorizon.Realism
         private void Update()
         {
             if (spawned || !target) return;
+            Vector3 probe = target.position + Vector3.up * 120f;
+            if (!Physics.Raycast(probe, Vector3.down, 300f)) return;
             SpawnAt(new Vector3(4f, 0f, 5f), "wood", "Wood", 3, new Color(0.42f, 0.24f, 0.10f));
             SpawnAt(new Vector3(-5f, 0f, 8f), "berries", "Wild Berries", 2, new Color(0.72f, 0.12f, 0.22f));
             SpawnAt(new Vector3(2f, 0f, 13f), "scrap", "Metal Scrap", 2, new Color(0.42f, 0.48f, 0.52f));
