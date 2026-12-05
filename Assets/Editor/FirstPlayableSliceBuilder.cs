@@ -100,17 +100,9 @@ namespace BeyondHorizon.Editor
             motor.vitals = vitals;
             motor.inventory = inventory;
             var missionDirector = bootstrap.AddComponent<BeyondHorizon.Realism.MissionDirector>();
-            var starterMission = ScriptableObject.CreateInstance<BeyondHorizon.Realism.MissionDefinition>();
-            starterMission.missionId = "first_supply_run";
-            starterMission.title = "FIRST SUPPLY RUN";
-            starterMission.briefing = "Collect the nearby supplies to prepare for the journey.";
-            starterMission.objectives = new[]
-            {
-                new BeyondHorizon.Realism.MissionObjective { id = "wood", description = "Collect 3 wood", type = BeyondHorizon.Realism.ObjectiveType.CollectItem, targetId = "wood", requiredAmount = 3 },
-                new BeyondHorizon.Realism.MissionObjective { id = "berries", description = "Collect 2 wild berries", type = BeyondHorizon.Realism.ObjectiveType.CollectItem, targetId = "berries", requiredAmount = 2 },
-                new BeyondHorizon.Realism.MissionObjective { id = "scrap", description = "Collect 2 metal scrap", type = BeyondHorizon.Realism.ObjectiveType.CollectItem, targetId = "scrap", requiredAmount = 2 }
-            };
-            missionDirector.StartMission(starterMission);
+            var missionObject = new SerializedObject(missionDirector);
+            missionObject.FindProperty("startStarterMissionOnAwake").boolValue = true;
+            missionObject.ApplyModifiedPropertiesWithoutUndo();
             var resourceField = bootstrap.AddComponent<BeyondHorizon.Realism.ResourceFieldSpawner>();
             resourceField.target = player.transform;
             resourceField.missions = missionDirector;
